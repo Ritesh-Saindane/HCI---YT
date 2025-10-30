@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube - HCI Clone</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --youtube-red: #FF0000;
+            --color-primary: #21808d;
+            --color-background: #fcfcf9;
+            --color-surface: #fffffd;
+            --color-text: #13343b;
+            --color-text-secondary: #626c71;
+            --color-border: rgba(94, 82, 64, 0.2);
+            --color-hover: rgba(94, 82, 64, 0.12);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --color-background: #1f2121;
+                --color-surface: #262828;
+                --color-text: #f5f5f5;
+                --color-text-secondary: rgba(167, 169, 169, 0.7);
+                --color-border: rgba(119, 124, 124, 0.3);
+                --color-hover: rgba(119, 124, 124, 0.15);
+            }
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--color-background);
+            color: var(--color-text);
+        }
+
+        /* Navbar */
+        .navbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 24px;
+            background: var(--color-surface);
+            border-bottom: 1px solid var(--color-border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 20px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: var(--youtube-red);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 18px;
+        }
+
+        .search-container {
+            display: flex;
+            gap: 8px;
+            flex: 0 1 600px;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 10px 16px;
+            border: 1px solid var(--color-border);
+            border-radius: 20px;
+            background: var(--color-surface);
+            color: var(--color-text);
+            font-size: 14px;
+        }
+
+        .search-btn {
+            padding: 10px 24px;
+            background: var(--color-hover);
+            border: 1px solid var(--color-border);
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            color: var(--color-text);
+            transition: all 0.2s;
+        }
+
+        .search-btn:hover {
+            background: var(--color-primary);
+            color: white;
+        }
+
+        .nav-icons {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .icon-btn {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            position: relative;
+            padding: 8px;
+            border-radius: 50%;
+            transition: background 0.2s;
+        }
+
+        .icon-btn:hover {
+            background: var(--color-hover);
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            background: var(--youtube-red);
+            color: white;
+            font-size: 10px;
+            padding: 2px 5px;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .notification-badge.show {
+            display: block;
+        }
+
+        .avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--color-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        /* User Menu Dropdown */
+        .user-menu {
+            position: absolute;
+            top: 60px;
+            right: 24px;
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            padding: 8px 0;
+            min-width: 200px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            display: none;
+        }
+
+        .user-menu.show {
+            display: block;
+        }
+
+        .menu-item {
+            padding: 12px 16px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .menu-item:hover {
+            background: var(--color-hover);
+        }
+
+        /* Layout */
+        .container {
+            display: flex;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 240px;
+            background: var(--color-surface);
+            border-right: 1px solid var(--color-border);
+            padding: 16px 0;
+            height: calc(100vh - 57px);
+            position: sticky;
+            top: 57px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 12px 24px;
+            cursor: pointer;
+            transition: background 0.2s;
+            font-size: 14px;
+        }
+
+        .nav-item:hover {
+            background: var(--color-hover);
+        }
+
+        .nav-item.active {
+            background: var(--color-primary);
+            color: white;
+            font-weight: 600;
+        }
+
+        .nav-item .icon {
+            font-size: 20px;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            padding: 24px;
+        }
+
+        .video-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 24px;
+        }
+
+        .video-card {
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .video-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .video-thumbnail {
+            width: 100%;
+            aspect-ratio: 16/9;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            margin-bottom: 12px;
+        }
+
+        .video-info {
+            display: flex;
+            gap: 12px;
+        }
+
+        .channel-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--color-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 12px;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .video-details {
+            flex: 1;
+        }
+
+        .video-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 4px;
+            line-height: 1.4;
+        }
+
+        .video-meta {
+            font-size: 12px;
+            color: var(--color-text-secondary);
+        }
+
+        /* Video Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--color-surface);
+            border-radius: 12px;
+            padding: 24px;
+            max-width: 800px;
+            width: 90%;
+            position: relative;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--color-text);
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+
+        .close-btn:hover {
+            background: var(--color-hover);
+        }
+
+        .video-player {
+            width: 100%;
+            aspect-ratio: 16/9;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 64px;
+            margin-bottom: 16px;
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .modal-meta {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .like-btn, .subscribe-btn {
+            padding: 10px 20px;
+            border: 1px solid var(--color-border);
+            border-radius: 20px;
+            background: var(--color-surface);
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .like-btn:hover, .subscribe-btn:hover {
+            background: var(--color-hover);
+        }
+
+        .like-btn.active {
+            background: var(--color-primary);
+            color: white;
+            border-color: var(--color-primary);
+        }
+
+        .subscribe-btn.active {
+            background: #cc0000;
+            color: white;
+            border-color: #cc0000;
+        }
+
+        .modal-description {
+            font-size: 14px;
+            line-height: 1.6;
+            color: var(--color-text-secondary);
+        }
+
+        /* Notification Toast */
+        .notification-toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            padding: 12px 24px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            display: none;
+            z-index: 2000;
+        }
+
+        .notification-toast.show {
+            display: block;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateX(-50%) translateY(20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(-50%) translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 80px;
+            }
+            .nav-item span {
+                display: none;
+            }
+            .search-container {
+                flex: 1;
+            }
+            .video-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="logo">
+            <div class="logo-icon">▶</div>
+            <span>YouTube</span>
+        </div>
+        
+        <div class="search-container">
+            <input type="text" class="search-input" placeholder="Search" id="searchInput">
+            <button class="search-btn" id="searchBtn">Search</button>
+        </div>
+        
+        <div class="nav-icons">
+            <button class="icon-btn" id="notificationBtn">
+                🔔
+                <span class="notification-badge" id="notificationBadge">3</span>
+            </button>
+            <div class="avatar" id="avatarBtn">U</div>
+        </div>
+    </nav>
+
+    <!-- User Menu -->
+    <div class="user-menu" id="userMenu">
+        <div class="menu-item">⚙️ Settings</div>
+        <div class="menu-item">🚪 Sign out</div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="nav-item active" data-nav="home">
+                <span class="icon">🏠</span>
+                <span>Home</span>
+            </div>
+            <div class="nav-item" data-nav="trending">
+                <span class="icon">🔥</span>
+                <span>Trending</span>
+            </div>
+            <div class="nav-item" data-nav="subscriptions">
+                <span class="icon">📺</span>
+                <span>Subscriptions</span>
+            </div>
+            <div class="nav-item" data-nav="library">
+                <span class="icon">📚</span>
+                <span>Library</span>
+            </div>
+            <div class="nav-item" data-nav="history">
+                <span class="icon">🕒</span>
+                <span>History</span>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="video-grid" id="videoGrid"></div>
+        </main>
+    </div>
+
+    <!-- Video Modal -->
+    <div class="modal-overlay" id="videoModal">
+        <div class="modal-content">
+            <button class="close-btn" id="closeModal">✕</button>
+            <div class="video-player" id="videoPlayer"></div>
+            <h2 class="modal-title" id="modalTitle"></h2>
+            <div class="modal-meta">
+                <button class="like-btn" id="likeBtn">
+                    <span>👍</span>
+                    <span id="likeCount">0</span>
+                </button>
+                <button class="subscribe-btn" id="subscribeBtn">Subscribe</button>
+            </div>
+            <p class="modal-description" id="modalDescription"></p>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div class="notification-toast" id="notificationToast"></div>
+
+    <script>
+        // Video Data
+        const videosData = [
+            {
+                id: 1,
+                title: 'Introduction to HCI - Lecture 1',
+                channel: 'Tech Education',
+                channelAvatar: 'TE',
+                views: '125K',
+                uploaded: '2 days ago',
+                thumbnailColor: '#FF6B6B',
+                likes: 1250,
+                description: 'Learn the fundamentals of Human-Computer Interaction, covering user-centered design and the 5 E\'s of usability.'
+            },
+            {
+                id: 2,
+                title: 'Norman\'s Design Principles Explained',
+                channel: 'UX Academy',
+                channelAvatar: 'UA',
+                views: '89K',
+                uploaded: '5 days ago',
+                thumbnailColor: '#4ECDC4',
+                likes: 890,
+                description: 'Deep dive into Norman\'s 7 key principles including visibility, feedback, constraints, and mapping.'
+            },
+            {
+                id: 3,
+                title: 'Fitts\' Law in Action',
+                channel: 'Design Theory',
+                channelAvatar: 'DT',
+                views: '156K',
+                uploaded: '1 week ago',
+                thumbnailColor: '#45B7D1',
+                likes: 1560,
+                description: 'Understanding how Fitts\' Law applies to UI design and target acquisition in interfaces.'
+            },
+            {
+                id: 4,
+                title: 'Nielsen\'s Usability Heuristics',
+                channel: 'HCI Masters',
+                channelAvatar: 'HM',
+                views: '203K',
+                uploaded: '3 days ago',
+                thumbnailColor: '#96CEB4',
+                likes: 2030,
+                description: 'Complete guide to Nielsen\'s 10 heuristics for interface design and usability evaluation.'
+            },
+            {
+                id: 5,
+                title: 'GOMS Model Tutorial',
+                channel: 'Cognitive Science',
+                channelAvatar: 'CS',
+                views: '67K',
+                uploaded: '4 days ago',
+                thumbnailColor: '#FFEAA7',
+                likes: 670,
+                description: 'Learn about GOMS family models including KLM and CMN-GOMS for cognitive task analysis.'
+            },
+            {
+                id: 6,
+                title: 'User-Centered Design Process',
+                channel: 'Product School',
+                channelAvatar: 'PS',
+                views: '178K',
+                uploaded: '1 week ago',
+                thumbnailColor: '#DFE6E9',
+                likes: 1780,
+                description: 'Comprehensive overview of the iterative design lifecycle and contextual inquiry methods.'
+            }
+        ];
+
+        // State
+        const state = {
+            videos: videosData.map(v => ({...v, isLiked: false, isSubscribed: false})),
+            activeNav: 'home',
+            currentVideo: null
+        };
+
+        // Initialize
+        function init() {
+            renderVideos();
+            setupEventListeners();
+        }
+
+        // Render Videos
+        function renderVideos() {
+            const grid = document.getElementById('videoGrid');
+            grid.innerHTML = '';
+            
+            state.videos.forEach(video => {
+                const card = document.createElement('div');
+                card.className = 'video-card';
+                card.innerHTML = `
+                    <div class="video-thumbnail" style="background: ${video.thumbnailColor}">▶</div>
+                    <div class="video-info">
+                        <div class="channel-avatar">${video.channelAvatar}</div>
+                        <div class="video-details">
+                            <div class="video-title">${video.title}</div>
+                            <div class="video-meta">${video.channel}</div>
+                            <div class="video-meta">${video.views} views • ${video.uploaded}</div>
+                        </div>
+                    </div>
+                `;
+                card.addEventListener('click', () => openVideo(video));
+                grid.appendChild(card);
+            });
+        }
+
+        // Open Video Modal
+        function openVideo(video) {
+            state.currentVideo = video;
+            document.getElementById('videoPlayer').style.background = video.thumbnailColor;
+            document.getElementById('videoPlayer').textContent = '▶';
+            document.getElementById('modalTitle').textContent = video.title;
+            document.getElementById('likeCount').textContent = video.likes;
+            document.getElementById('modalDescription').textContent = video.description;
+            
+            const likeBtn = document.getElementById('likeBtn');
+            const subBtn = document.getElementById('subscribeBtn');
+            
+            likeBtn.classList.toggle('active', video.isLiked);
+            subBtn.classList.toggle('active', video.isSubscribed);
+            subBtn.textContent = video.isSubscribed ? 'Subscribed' : 'Subscribe';
+            
+            document.getElementById('videoModal').classList.add('show');
+        }
+
+        // Setup Event Listeners
+        function setupEventListeners() {
+            // Navigation
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.addEventListener('click', () => {
+                    document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+                    item.classList.add('active');
+                    showNotification(`Navigated to ${item.dataset.nav}`);
+                });
+            });
+
+            // Search
+            const searchInput = document.getElementById('searchInput');
+            const searchBtn = document.getElementById('searchBtn');
+            
+            searchBtn.addEventListener('click', () => {
+                if (searchInput.value.trim()) {
+                    showNotification(`Searching for: ${searchInput.value}`);
+                }
+            });
+            
+            searchInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter' && searchInput.value.trim()) {
+                    showNotification(`Searching for: ${searchInput.value}`);
+                }
+            });
+
+            // Like Button
+            document.getElementById('likeBtn').addEventListener('click', () => {
+                const video = state.currentVideo;
+                video.isLiked = !video.isLiked;
+                video.likes += video.isLiked ? 1 : -1;
+                document.getElementById('likeCount').textContent = video.likes;
+                document.getElementById('likeBtn').classList.toggle('active', video.isLiked);
+                showNotification(video.isLiked ? 'Liked!' : 'Like removed');
+            });
+
+            // Subscribe Button
+            document.getElementById('subscribeBtn').addEventListener('click', () => {
+                const video = state.currentVideo;
+                video.isSubscribed = !video.isSubscribed;
+                const btn = document.getElementById('subscribeBtn');
+                btn.classList.toggle('active', video.isSubscribed);
+                btn.textContent = video.isSubscribed ? 'Subscribed' : 'Subscribe';
+                showNotification(video.isSubscribed ? 'Subscribed!' : 'Unsubscribed');
+            });
+
+            // Close Modal
+            document.getElementById('closeModal').addEventListener('click', () => {
+                document.getElementById('videoModal').classList.remove('show');
+            });
+
+            document.getElementById('videoModal').addEventListener('click', (e) => {
+                if (e.target.id === 'videoModal') {
+                    document.getElementById('videoModal').classList.remove('show');
+                }
+            });
+
+            // Notification Bell
+            document.getElementById('notificationBtn').addEventListener('click', () => {
+                const badge = document.getElementById('notificationBadge');
+                badge.classList.toggle('show');
+                showNotification(badge.classList.contains('show') ? '3 new notifications' : 'Notifications cleared');
+            });
+
+            // User Menu
+            const avatarBtn = document.getElementById('avatarBtn');
+            const userMenu = document.getElementById('userMenu');
+            
+            avatarBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                userMenu.classList.toggle('show');
+            });
+
+            document.addEventListener('click', () => {
+                userMenu.classList.remove('show');
+            });
+
+            userMenu.addEventListener('click', (e) => {
+                e.stopPropagation();
+            });
+
+            document.querySelectorAll('.menu-item').forEach(item => {
+                item.addEventListener('click', () => {
+                    showNotification(`${item.textContent} clicked`);
+                    userMenu.classList.remove('show');
+                });
+            });
+        }
+
+        // Show Notification
+        function showNotification(message) {
+            const toast = document.getElementById('notificationToast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2000);
+        }
+
+        // Start App
+        init();
+    </script>
+</body>
+</html>
